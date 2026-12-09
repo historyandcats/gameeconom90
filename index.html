@@ -1,0 +1,327 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Биржа 90-х</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  «История и котики»: тепло, дерзко, по делу
+   IDEA   биржевой терминал 90-х: капитал считается в килограммах колбасы, потому что рубли в те годы ничего не значили
+   PICTURE тёмно-синее табло с бегущей строкой, карточка новости года, «стакан» с тикерами и колбасометр
+   COLOUR navy #1f3c8f и ночной #121d45 для табло, оранжевый #f0861f — падение и главное действие, зелёный #2f8f5b — рост, фиолетовый — акцент
+   TYPE   Lazydog — голос бренда, Nunito — текст, JetBrains Mono — цифры табло
+   LAYOUT сверху табло-шапка, ниже две колонки: новость года + торги; на телефоне в столбик */
+@font-face{font-family:Lazydog;src:url(assets/fonts/Lazydog.ttf) format("truetype");font-display:swap}
+:root{color-scheme:light;--paper:#fbfaf6;--line:#e3e7f1;--navy:#1f3c8f;--night:#121d45;--night2:#1a2860;--or:#f0861f;--pu:#7a4fc4;--ink:#1d2350;--mut:#5b6070;--up:#2f8f5b;--hand:Lazydog,Nunito,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:700 16px/1.45 Nunito,"Trebuchet MS",sans-serif;background:var(--paper) repeating-linear-gradient(var(--paper) 0 33px,var(--line) 33px 34px);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+h1,h2,h3{margin:0;font-family:var(--hand);font-weight:400;line-height:1.02;text-wrap:balance}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 28px;border-radius:999px;border:0;font-family:var(--hand);font-size:24px;box-shadow:0 5px 0 rgba(29,35,80,.22);transition:transform .12s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px) rotate(-1deg)}.btn:active{transform:translateY(3px)}
+.btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+.b-or{background:var(--or);color:#fff}.b-nv{background:var(--navy);color:#fff}.b-wh{background:#fff;color:var(--ink);border:3px solid var(--navy)}
+
+/* табло */
+.top{background:var(--night);color:#fff;padding:12px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.topin{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-bottom:12px}
+.lk{height:44px;width:auto;background:#fff;border-radius:12px;padding:4px 10px}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top h1 span{color:var(--or)}
+.meter{margin-left:auto;display:flex;align-items:center;gap:14px;background:var(--night2);border:2px solid #2c3d82;border-radius:18px;padding:8px 14px}
+.meter .v{font-family:var(--mono);font-weight:800;font-size:26px;line-height:1}
+.meter small{display:block;font-size:12px;color:#aab6e6;font-weight:700}
+.meter svg{display:block}
+.tape{overflow:hidden;border-top:2px solid #2c3d82;background:#0d1636;white-space:nowrap}
+.tape div{display:inline-block;padding:7px 0;font-family:var(--mono);font-size:14px;font-weight:700;animation:tape 60s linear infinite}
+.tape b{color:#ffcf8f;margin:0 6px 0 28px}.tape i{font-style:normal;color:#7fd3a5}.tape em{font-style:normal;color:var(--or)}
+@keyframes tape{to{transform:translateX(-50%)}}
+
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.card{background:#fff;border:3px solid var(--navy);border-radius:24px;padding:20px 22px;box-shadow:0 8px 0 #dfe3ec}
+.year{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pill{font-family:var(--hand);font-size:18px;background:var(--navy);color:#fff;border-radius:10px;padding:3px 12px 1px;transform:rotate(-2deg)}
+.pill.or{background:var(--or)}
+.steps{display:flex;gap:5px;margin-left:auto}
+.steps i{width:22px;height:8px;border-radius:9px;background:var(--line)}.steps i.d{background:#9aa8d8}.steps i.n{background:var(--or)}
+.news h2{font-size:clamp(30px,3.6vw,42px);color:var(--navy);margin-bottom:12px}
+.news ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.news li{position:relative;padding:10px 14px 10px 44px;background:var(--paper);border:2px dashed #d3d9ea;border-radius:14px;font-size:16px}
+.news li::before{content:"";position:absolute;left:14px;top:14px;width:18px;height:18px;background:var(--or);border-radius:50% 50% 50% 3px;transform:rotate(-45deg)}
+.news .term{background:#f3eefc;border-color:#d6c7f2}
+.news .term::before{background:var(--pu)}
+.news img{float:right;width:110px;margin:-6px -6px 6px 10px}
+
+/* стакан */
+.board h3{font-size:28px;color:var(--navy)}
+.board .how{margin:2px 0 12px;color:var(--mut);font-size:15px}
+.tk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px;transition:border-color .2s,background .2s}
+.tk.on{border-color:var(--navy);background:#f1f4fc}
+.tk.lock{opacity:.55}
+.sym{font-family:var(--mono);font-weight:800;font-size:15px;background:var(--night);color:#fff;border-radius:10px;padding:8px 10px;min-width:74px;text-align:center}
+.tk b{display:block;font-size:17px;line-height:1.2}
+.tk small{display:block;color:var(--mut);font-size:13.5px;line-height:1.3}
+.alloc{display:flex;align-items:center;gap:6px}
+.alloc button{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:22px;font-weight:900;line-height:1;color:var(--navy)}
+.alloc button[disabled]{opacity:.3;cursor:not-allowed}
+.alloc output{font-family:var(--mono);font-weight:800;font-size:18px;width:54px;text-align:center}
+.bar{display:flex;height:14px;border-radius:9px;overflow:hidden;background:var(--line);margin:6px 0 4px}
+.bar i{display:block;height:100%}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.left{font-family:var(--mono);font-weight:800;font-size:15px;color:var(--mut)}
+.left.ok{color:var(--up)}
+/* итоги хода */
+.res .tk{grid-template-columns:auto minmax(0,1fr) auto}
+.chg{font-family:var(--mono);font-weight:800;font-size:20px;text-align:right;white-space:nowrap}
+.chg.up{color:var(--up)}.chg.dn{color:var(--or)}.chg.eq{color:var(--mut)}
+.chg small{font-size:12px;color:var(--mut);text-align:right}
+.sum{display:flex;align-items:center;gap:16px;background:var(--night);color:#fff;border-radius:18px;padding:14px 18px;margin:12px 0}
+.sum .big{font-family:var(--mono);font-weight:800;font-size:34px;line-height:1}
+.sum small{display:block;color:#aab6e6;font-size:13px}
+.sum .d{margin-left:auto;font-family:var(--mono);font-weight:800;font-size:22px}
+.quiz{border:3px solid var(--pu);border-radius:20px;padding:16px 18px;background:#faf7ff;margin-top:6px}
+.quiz h3{font-size:24px;color:var(--pu)}
+.quiz p{margin:4px 0 12px;font-weight:800;font-size:17px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:2px solid #d6c7f2;background:#fff;border-radius:14px;padding:10px 14px;font-weight:800;font-size:16px;min-height:48px}
+.opt:hover:not([disabled]){border-color:var(--pu)}
+.opt.ok{background:var(--up);border-color:var(--up);color:#fff}.opt.bad{background:var(--or);border-color:var(--or);color:#fff}
+.opt[disabled]{cursor:default}
+.fb{margin-top:10px;font-size:15px}
+/* модалки и экраны */
+.screen[hidden]{display:none}
+#ov{position:fixed;inset:0;z-index:30;background:rgba(18,29,69,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#ov[hidden]{display:none}
+.mbox{width:min(780px,100%);max-height:100%;overflow:auto;background:var(--paper);border:4px solid var(--navy);border-radius:26px;box-shadow:0 30px 60px -20px rgba(10,12,40,.6)}
+.mhead{background:var(--navy);color:#fff;padding:16px 22px;display:flex;align-items:center;gap:12px}
+.mhead h2{font-size:clamp(28px,4vw,38px)}
+.mbody{padding:18px 22px 22px}
+.rules{display:grid;gap:10px;margin:12px 0 18px}
+.ru{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:#fff;border:3px solid var(--navy);border-radius:18px;padding:12px 14px}
+.ru .n{width:42px;height:42px;border-radius:50%;background:var(--or);color:#fff;font-family:var(--hand);font-size:22px;display:flex;align-items:center;justify-content:center}
+.ru h3{font-size:22px;color:var(--navy)}.ru p{margin:3px 0 0;font-size:15px}
+.intro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.intro img{width:110px}
+.intro p{margin:0;font-size:17px}
+.final{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.fate{background:var(--night);color:#fff;border-radius:26px;padding:26px;position:relative;overflow:hidden}
+.fate .k{font-family:var(--hand);font-size:20px;color:#aab6e6}
+.fate h2{font-size:clamp(40px,5.5vw,64px);color:var(--or);margin:6px 0 10px}
+.fate p{margin:0 0 10px;font-size:17px;color:#dfe5fb}
+.fate .num{font-family:var(--mono);font-weight:800;font-size:30px;color:#fff}
+.fate img{position:absolute;right:-6px;bottom:-10px;width:130px}
+.hist{display:grid;gap:6px;font-size:14.5px}
+.hist div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;border-bottom:1px dashed var(--line);padding:5px 0}
+.hist span:last-child{font-family:var(--mono);font-weight:800}
+.small{font-size:13.5px;color:var(--mut);margin-top:10px}
+@media(max-width:900px){.grid,.final{grid-template-columns:minmax(0,1fr)}.meter{margin-left:0;width:100%}.meter svg{margin-left:auto}}
+@media(max-width:520px){.tk{grid-template-columns:minmax(0,1fr) auto}.sym{display:none}.news img{width:80px}.intro{grid-template-columns:minmax(0,1fr)}.intro img{display:none}.fate img{width:90px}.btn{font-size:21px;padding:0 22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<header class="top">
+  <div class="topin">
+    <img class="lk" src="assets/lockup.png" alt="История и котики">
+    <h1>Биржа <span>90-х</span></h1>
+    <div class="meter" aria-live="polite"><div><small>капитал</small><span class="v" id="cap">100</span> <small style="display:inline">кг колбасы</small></div><svg id="spark" width="150" height="40" viewBox="0 0 150 40" aria-hidden="true"></svg></div>
+  </div>
+  <div class="tape" aria-hidden="true"><div id="tape"></div></div>
+</header>
+
+<main class="wrap">
+  <section class="screen" id="game">
+    <div class="grid">
+      <article class="card news" id="news"></article>
+      <article class="card board" id="board"></article>
+    </div>
+  </section>
+  <section class="screen" id="end" hidden></section>
+</main>
+<div id="ov" hidden></div>
+
+<script>
+{
+/* Цифры доходности — игровые: они показывают направление событий из скрипта, а не точную статистику. */
+const T={
+ RUB:{s:'РУБ',n:'Рубли на сберкнижке',d:'как у всех советских людей'},
+ USD:{s:'USD',n:'Доллары под матрасом',d:'главное средство накопления'},
+ SHU:{s:'ЧЕЛН',n:'Челночный бизнес',d:'возить товар из-за границы'},
+ CHIF:{s:'ЧИФ',n:'Чековый инвестфонд',d:'отдать ваучер и деньги фонду'},
+ MMM:{s:'МММ',n:'АО «МММ»',d:'обещают огромный доход'},
+ BIZ:{s:'БИЗ',n:'Своё дело',d:'торговля и услуги'},
+ PLANT:{s:'ЗАВОД',n:'Завод с аукциона',d:'нужно от 300 кг и связи'},
+ GKO:{s:'ГКО',n:'ГКО',d:'государство обещает 140%'},
+ EXP:{s:'ЭКСП',n:'Экспорт сырья',d:'нефть, металл, удобрения'},
+ PROD:{s:'ПРОИЗВ',n:'Отечественное производство',d:'выпускать дешёвые товары'}
+};
+const R=[
+{y:'Январь 1992',t:'Цены отпущены!',img:'point',
+ news:['Команда экономистов во главе с Е.Т. Гайдаром начинает «шоковую терапию»: рынок сам всё отрегулирует.','Предприятиям и торговцам разрешено самостоятельно устанавливать цены. Государство контролирует только естественные монополии — электроэнергию и газ.','Указ «О свободе торговли»: торговать можно практически везде без разрешений.'],
+ term:['Шоковая терапия','комплекс болезненных радикальных рыночных реформ для быстрого оздоровления экономики.'],
+ tk:{RUB:.08,USD:1,SHU:1.6},
+ why:{RUB:'Цены за 1992 г. выросли в десятки раз — сбережения на книжке превратились в пыль.',USD:'Доллар стал главным средством накопления: покупательная способность сохранилась.',SHU:'Стихийный импорт: «челноки» везут дефицитные товары, и магазины наполняются.'},
+ q:['Кто возглавил команду экономистов, составившую план перехода к рынку?',['Е.Т. Гайдар','А. Чубайс','В.С. Черномырдин'],0]},
+{y:'Август 1992',t:'Каждому — ваучер!',img:'books',
+ news:['Начало массовой приватизации. Её проводит Госкомимущество под председательством А. Чубайса.','Каждый гражданин получает приватизационный чек номиналом 10 тыс. рублей.','Реальная цена ваучера — несколько килограммов колбасы. Агрессивная реклама зовёт нести ваучеры в чековые фонды.'],
+ term:['Ваучер','приватизационный чек, который можно обменять на часть государственной собственности.'],
+ bonus:4,bonusT:'Тебе выдали ваучер: +4 кг колбасы к капиталу',
+ tk:{RUB:.3,USD:1,SHU:1.3,CHIF:.15},
+ why:{RUB:'Инфляция продолжается — рубли продолжают таять.',USD:'Доллар по-прежнему держит цену.',SHU:'Рынок наполнен товарами, челноки зарабатывают — но конкуренция растёт.',CHIF:'ЧИФы скупили ваучеры по дешёвке, а простые граждане не смогли воспользоваться реформой.'},
+ q:['Чему была равна реальная цена ваучера?',['Цене нескольких килограммов колбасы','Цене автомобиля','Цене квартиры в Москве'],0]},
+{y:'1993–1994',t:'Сказочные проценты',img:'clock',
+ news:['Финансовые пирамиды обещают огромную доходность: АО «МММ», «Властилина», «Хопёр-инвест».','Открыт путь к личной инициативе: создаются собственные предприятия в торговле и сфере услуг.','Но налоги очень высокие — бизнес уходит «в тень», а теневой бизнес попадает под контроль криминальных структур.'],
+ term:['Финансовая пирамида','мошенничество: выплаты старым вкладчикам идут за счёт денег новых.'],
+ tk:{RUB:.4,USD:1,MMM:.05,BIZ:1.45},
+ why:{RUB:'Цены продолжают расти — рубли снова теряют.',USD:'Скучно, зато надёжно.',MMM:'В 1994 г. пирамиды начали рушиться. Деньги последних вкладчиков пропали.',BIZ:'Своё дело приносит доход, хотя налоги и «крыша» съедают часть.'},
+ q:['Когда известные финансовые пирамиды начали рушиться?',['В 1994 г.','В 1992 г.','В 1998 г.'],0]},
+{y:'1995',t:'Залоговые аукционы',img:'glasses',
+ news:['Государство продаёт предприятия по «символическим» ценам.','2/3 национальных богатств выкупила небольшая группа собственников — олигархи.','Олигархи и финансово-промышленные группировки получили контроль над отраслями экономики и СМИ.'],
+ term:['Олигарх','человек без крупного официального поста, но с огромной властью: обычно крупный бизнесмен, влияющий на политику государства.'],
+ need:{PLANT:300},
+ tk:{RUB:.6,USD:1,BIZ:1.2,PLANT:3.5},
+ why:{RUB:'Инфляция всё ещё высокая.',USD:'Доллар снова сохранил капитал.',BIZ:'Бизнес растёт, но крупные куски экономики уходят к олигархам.',PLANT:'Завод за бесценок — так в России оформился «олигархический капитализм».'},
+ q:['Какую часть национальных богатств выкупили на залоговых аукционах?',['2/3','1/10','Половину'],0]},
+{y:'1997',t:'Тишина перед бурей',img:'sparkle',
+ news:['Премьер-министр В.С. Черномырдин делает ставку на усиление государственного регулирования.','Правительство снизило темпы инфляции и обеспечило относительную стабильность рубля и цен.','Иностранный бизнес не рискует вкладываться в Россию: политическая нестабильность и нет законодательной базы.'],
+ term:['Стабилизация','инфляция снизилась — впервые за годы реформ рубль перестал стремительно дешеветь.'],
+ tk:{RUB:1.15,USD:.95,BIZ:1.25},
+ why:{RUB:'Рубль стабилен — проценты по вкладу наконец обгоняют цены.',USD:'При стабильном рубле доллар чуть проигрывает.',BIZ:'Спокойный год — дело растёт.'},
+ q:['Кто стал премьер-министром после отставки Гайдара (декабрь 1992 г.)?',['В.С. Черномырдин','С.В. Кириенко','Е.М. Примаков'],0]},
+{y:'Начало 1998',t:'ГКО: 140% годовых!',img:'heart',
+ news:['Правительство выпускает государственные краткосрочные облигации — их владельцы получают высокие проценты.','Деньги утекают из производства: зачем строить завод, если ГКО обещают огромную доходность?','Чтобы платить по старым ГКО, государство выпускает новые — принцип финансовой пирамиды.'],
+ term:['ГКО','государственные краткосрочные облигации: финансовые документы с высоким процентом.'],
+ tk:{RUB:1.05,USD:1,BIZ:1.05,GKO:1.4},
+ why:{RUB:'Пока всё спокойно.',USD:'Пока всё спокойно.',BIZ:'Производство тормозит: деньги уходят в ГКО.',GKO:'Пока государство платит — новыми займами. Но доходность ГКО (140%) уже превышает возможности бюджета.'},
+ q:['Почему деньги уходили из производства?',['Из-за обещанной высокой доходности ГКО','Из-за запрета частного бизнеса','Из-за повышения курса рубля'],0]},
+{y:'Июль 1998',t:'Нефть дешевеет',img:'lying',
+ news:['Мировой финансовый кризис: падают цены на нефть и газ — поступления в бюджет сокращаются.','«Россия сидит на нефтяной игле», а доходность ГКО превышает возможности бюджета.','В январе 1998 г. сняты ограничения на вывоз капитала. Новый премьер — С.В. Кириенко.'],
+ term:['Дефолт','отказ должника выполнять финансовые обязательства, потому что платить по долгам невозможно.'],
+ tk:{RUB:.25,USD:1.3,GKO:.15,BIZ:.7},
+ why:{RUB:'Август 1998: дефолт. «Валютный коридор» отменён, рубль рухнул с 6 до 21 за доллар, вклады обесценились второй раз за 7 лет, многие банки закрылись.',USD:'Те, кто держал доллары, оказались в выигрыше: рубль подешевел в 4 раза.',GKO:'Выплаты по ГКО прекращены — возобновили их только после реструктуризации.',BIZ:'Банки закрылись, расчёты остановились — бизнесу тяжело.'},
+ q:['Как изменился курс после отмены «валютного коридора»?',['С 6 до 21 рубля за доллар','С 21 до 6 рублей за доллар','С 6 до 60 рублей за доллар'],0]},
+{y:'1999',t:'Время своих товаров',img:'sparkle',
+ news:['Себестоимость российского производства снизилась — на рынок пошли дешёвые отечественные товары.','Реформы Центробанка (председатель В. Геращенко) стабилизировали курс.','Правительство Е.М. Примакова опирается на доверие населения. Усилились позиции производителей и экспортёров нефти, газа, металла, удобрений.'],
+ term:['Итог 90-х','дефицит ликвидирован, сформирован слой собственников — но глубокий спад производства и сырьевой характер экономики.'],
+ tk:{RUB:1.05,USD:1,PROD:1.5,EXP:1.35},
+ why:{RUB:'Курс стабилизирован, но рубль ещё слаб.',USD:'Доллар держит позиции.',PROD:'Дешёвый рубль сделал отечественные товары конкурентными — началось восстановление.',EXP:'Экспортёры сырья окрепли — но зависимость от нефти и газа никуда не делась.'},
+ q:['Кто возглавлял Центробанк, чьи реформы стабилизировали курс?',['В. Геращенко','А. Чубайс','Е. Гайдар'],0]}
+];
+const TAPE=['ЦЕНЫ ×250','РУБЛЬ 6 → 21','ГКО 140%','ВАУЧЕР 10 000 руб.','ВВП ▼ до 1999','МЯСО ▼ в 2–3 раза','ЕС ✓ Польша 2004','ДОВЕРИЕ К ВЛАСТИ 4% (1996)','МММ ✕ 1994','ДЕФОЛТ 17.08.1998'];
+const START=100,BONUS=.05,KEY='birzha90';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kg=v=>Math.round(v).toLocaleString('ru-RU');
+const pct=m=>{const p=Math.round((m-1)*100);return(p>0?'+':p<0?'−':'')+Math.abs(p)+'%'};
+let S;
+const fresh=()=>({i:0,cap:START,hist:[START],log:[],ph:'news',alloc:null,res:null,quiz:null});
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||typeof S.i!=='number')S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+$('#tape').innerHTML=[...TAPE,...TAPE].map(t=>{const[a,...b]=t.split(' ');const v=b.join(' ');return`<b>${esc(a)}</b>${/▼|✕|→ 21|×250/.test(v)?`<em>${esc(v)}</em>`:`<i>${esc(v)}</i>`}`}).join('');
+
+function meter(){$('#cap').textContent=kg(S.cap);
+  const h=S.hist,mx=Math.max(...h,START*1.2),w=150,ht=40,n=Math.max(h.length-1,1);
+  const pts=h.map((v,i)=>[i/(R.length)*w+2,ht-4-(v/mx)*(ht-8)]);
+  $('#spark').innerHTML=`<line x1="0" x2="${w}" y1="${ht-4-(START/mx)*(ht-8)}" y2="${ht-4-(START/mx)*(ht-8)}" stroke="#2c3d82" stroke-dasharray="3 3"/><polyline fill="none" stroke="#f0861f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.length?`<circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="4" fill="#fff"/>`:''}`}
+
+const avail=r=>Object.keys(r.tk).filter(k=>!(r.need&&r.need[k]&&S.cap<r.need[k]));
+function stepsH(){return `<div class="steps" aria-label="год ${S.i+1} из ${R.length}">${R.map((_,j)=>`<i class="${j<S.i?'d':j===S.i?'n':''}"></i>`).join('')}</div>`}
+
+function drawNews(){const r=R[S.i];
+  $('#news').innerHTML=`<div class="year"><span class="pill">${esc(r.y)}</span><span class="pill or">ход ${S.i+1} из ${R.length}</span>${stepsH()}</div>
+  <img src="assets/cats/${r.img}.webp" alt=""><h2>${esc(r.t)}</h2><ul>${r.news.map(x=>`<li>${esc(x)}</li>`).join('')}<li class="term"><b>${esc(r.term[0])}</b> — ${esc(r.term[1])}</li></ul>`}
+
+function drawTrade(){const r=R[S.i],ks=Object.keys(r.tk),av=avail(r);
+  if(!S.alloc){S.alloc={};ks.forEach(k=>S.alloc[k]=0);S.alloc[av.includes('RUB')?'RUB':av[0]]=100}
+  const sum=ks.reduce((a,k)=>a+S.alloc[k],0),left=100-sum;
+  const col={RUB:'#9aa8d8',USD:'#2f8f5b',SHU:'#f0861f',CHIF:'#c9b6ef',MMM:'#7a4fc4',BIZ:'#1f3c8f',PLANT:'#121d45',GKO:'#f7b26b',EXP:'#5a6fb8',PROD:'#3f9e74'};
+  $('#board').innerHTML=`<h3>Торги открыты</h3><p class="how">Распредели капитал — <b>${kg(S.cap)} кг колбасы</b> — между активами шагами по 10%. Потом жми «Торги!» и узнай, что принёс год.</p>
+  ${r.bonus&&!S.bonusGot?`<p class="how" style="color:var(--up)">${esc(r.bonusT)}</p>`:''}
+  ${ks.map(k=>{const t=T[k],lock=!av.includes(k),v=S.alloc[k];return `<div class="tk${v?' on':''}${lock?' lock':''}"><span class="sym">${t.s}</span><span><b>${esc(t.n)}</b><small>${lock?'закрыто: нужно от '+r.need[k]+' кг колбасы и связи':esc(t.d)}</small></span>
+   <span class="alloc"><button aria-label="меньше: ${esc(t.n)}" data-k="${k}" data-d="-10" ${v<=0||lock?'disabled':''}>−</button><output>${v}%</output><button aria-label="больше: ${esc(t.n)}" data-k="${k}" data-d="10" ${left<=0||lock?'disabled':''}>+</button></span></div>`}).join('')}
+  <div class="bar">${ks.map(k=>`<i style="width:${S.alloc[k]}%;background:${col[k]}"></i>`).join('')}</div>
+  <div class="row"><span class="left${left===0?' ok':''}">${left===0?'всё вложено ✓':'осталось распределить: '+left+'%'}</span><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn b-wh" id="all" style="min-height:46px;font-size:19px">Сбросить</button><button class="btn b-or" id="go" ${left?'disabled':''}>Торги!</button></span></div>`;
+  $('#board').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.alloc[b.dataset.k]+=+b.dataset.d;save();drawTrade();const nb=$(`#board [data-k="${b.dataset.k}"][data-d="${b.dataset.d}"]`);if(nb&&!nb.disabled)nb.focus()});
+  $('#all').onclick=()=>{ks.forEach(k=>S.alloc[k]=0);save();drawTrade()};
+  $('#go').onclick=trade}
+
+function trade(){const r=R[S.i];let base=S.cap;if(r.bonus){base+=r.bonus}
+  const parts=Object.keys(r.tk).filter(k=>S.alloc[k]>0).map(k=>{const inv=base*S.alloc[k]/100;return{k,inv,out:inv*r.tk[k]}});
+  const after=parts.reduce((a,p)=>a+p.out,0);
+  S.res={base,parts,after};S.ph='res';S.quiz=null;save();drawRes()}
+
+function drawRes(){const r=R[S.i],res=S.res;
+  const all=Object.keys(r.tk);
+  $('#board').innerHTML=`<h3>Итоги года</h3><p class="how">Что стало с каждым активом — и с твоими вложениями.</p>
+  ${all.map(k=>{const t=T[k],m=r.tk[k],p=res.parts.find(x=>x.k===k);const cls=m>1.001?'up':m<.999?'dn':'eq';
+   return `<div class="tk${p?' on':''}"><span class="sym">${t.s}</span><span><b>${esc(t.n)}${p?` · твои ${S.alloc[k]}%`:''}</b><small>${esc(r.why[k])}</small></span><span class="chg ${cls}">${pct(m)}${p?`<small>${kg(p.inv)} → ${kg(p.out)} кг</small>`:''}</span></div>`}).join('')}
+  <div class="sum"><div><small>капитал после торгов</small><span class="big">${kg(res.after)}</span> <small style="display:inline">кг колбасы</small></div><span class="d" style="color:${res.after>=S.cap?'#7fd3a5':'#ffb36b'}">${pct(res.after/S.cap)}</span></div>
+  <div class="quiz" id="quiz"></div>`;
+  drawQuiz()}
+
+function drawQuiz(){const r=R[S.i],[q,o,a]=r.q,el=$('#quiz');
+  if(!S.order){S.order=[0,1,2].sort(()=>Math.random()-.5);save()}
+  const done=S.quiz!=null;
+  el.innerHTML=`<h3>Инсайд</h3><p>${esc(q)}</p><div class="opts">${S.order.map(j=>`<button class="opt${done?(j===a?' ok':j===S.quiz?' bad':''):''}" data-j="${j}" ${done?'disabled':''}>${esc(o[j])}</button>`).join('')}</div>
+  <div class="fb">${done?(S.quiz===a?`<b style="color:var(--up)">Верно!</b> Инсайдерская информация приносит +5% к капиталу.`:`<b style="color:var(--or)">Мимо.</b> Правильно: ${esc(o[a])}. Без бонуса.`):'Ответь верно — получишь +5% к капиталу.'}</div>
+  ${done?`<div class="row"><span class="left">итог хода: ${kg(finalCap())} кг</span><button class="btn b-nv" id="nx">${S.i<R.length-1?'Следующий год':'Итоги 90-х'}</button></div>`:''}`;
+  el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{S.quiz=+b.dataset.j;save();drawQuiz();$('#nx')&&$('#nx').focus()});
+  const nx=$('#nx');if(nx)nx.onclick=next}
+const finalCap=()=>S.res.after*(S.quiz===R[S.i].q[2]?1+BONUS:1);
+
+function next(){const r=R[S.i];const fc=finalCap();
+  S.log.push({y:r.y,t:r.t,from:S.cap,to:fc,ok:S.quiz===r.q[2]});
+  S.cap=fc;S.hist.push(fc);S.i++;S.alloc=null;S.res=null;S.quiz=null;S.order=null;S.ph='news';save();
+  if(S.i>=R.length)return end();
+  render();window.scrollTo({top:0,behavior:'smooth'})}
+
+const FATES=[
+ [600,'Олигарх','Ты купил завод на залоговом аукционе, пережил дефолт и вышел из девяностых владельцем заводов, газет и пароходов. Осталось решить, что делать с такой властью — но это уже тема следующей лекции.','sparkle'],
+ [250,'Новый русский предприниматель','Начинал с клетчатых сумок челнока, а закончил сетью магазинов. Ты поймал рынок за хвост — и не отдал его ни пирамидам, ни дефолту.','glasses'],
+ [110,'Осторожный инвестор','Доллары под матрасом и холодная голова: ты не разбогател на всём сразу, но и не потерял. В девяностые это уже было почти чудом.','books'],
+ [50,'Бюджетник на грани','Зарплату выдавали товаром, вклады обесценились дважды. Ты выжил — и запомнил, почему доверие к банкам и государству пришлось потом долго возвращать.','clock'],
+ [0,'Обманутый вкладчик','Сберкнижка, чудо-проценты, обещания государства — девяностые съели почти всё. Жестокий урок, зато теперь ты узнаешь финансовую пирамиду с первого взгляда.','lying']];
+
+function end(){meter();$('#game').hidden=true;const e=$('#end');e.hidden=false;
+  const f=FATES.find(x=>S.cap>=x[0]),ok=S.log.filter(x=>x.ok).length;
+  e.innerHTML=`<div class="final"><div class="fate"><div class="k">Твоя судьба в девяностых</div><h2>${esc(f[1])}</h2><p>${esc(f[2])}</p><div class="num">${kg(S.cap)} кг колбасы</div><p style="margin-top:6px;font-size:14px;color:#aab6e6">Начинал со 100 кг · инсайдов угадано: ${ok} из ${R.length}</p><img src="assets/cats/${f[3]}.webp" alt=""></div>
+  <div class="card"><h3 style="font-size:28px;color:var(--navy);margin-bottom:10px">Как менялся капитал</h3><svg viewBox="0 0 400 140" style="width:100%;height:auto;display:block;margin-bottom:10px" aria-hidden="true">${bigChart()}</svg>
+  <div class="hist">${S.log.map(x=>`<div><span>${esc(x.y)} — ${esc(x.t)}${x.ok?' ★':''}</span><span style="color:${x.to>=x.from?'var(--up)':'var(--or)'}">${kg(x.from)} → ${kg(x.to)}</span></div>`).join('')}</div>
+  <div class="row"><button class="btn b-or" id="again">Сыграть ещё раз</button></div>
+  <p class="small">Проценты в игре — игровые: они показывают направление событий 1992–1999 гг. по скрипту урока, а не точную статистику.</p></div></div>`;
+  $('#again').onclick=()=>{S=fresh();save();$('#end').hidden=true;$('#game').hidden=false;render();window.scrollTo(0,0)};
+  window.scrollTo(0,0)}
+function bigChart(){const h=S.hist,mx=Math.max(...h,START*1.3),W=400,H=140,p=14;
+  const pt=(v,i)=>[p+i*(W-2*p)/(h.length-1),H-p-(v/mx)*(H-2*p)];const ps=h.map(pt);const by=pt(START,0)[1];
+  return `<line x1="${p}" x2="${W-p}" y1="${by}" y2="${by}" stroke="#c9d0e6" stroke-dasharray="4 4"/><text x="${p}" y="${by+15}" text-anchor="start" font-size="11" fill="#5b6070">старт: 100 кг</text>
+  <polyline fill="none" stroke="#f0861f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${ps.map(x=>x.join(',')).join(' ')}"/>${ps.map(x=>`<circle cx="${x[0]}" cy="${x[1]}" r="4.5" fill="#1f3c8f" stroke="#fff" stroke-width="2"/>`).join('')}`}
+
+function render(){meter();if(S.i>=R.length)return end();$('#game').hidden=false;$('#end').hidden=true;drawNews();
+  if(S.ph==='res'&&S.res)drawRes();else{S.ph='news';drawTrade()}}
+
+function rules(first){const ov=$('#ov');ov.hidden=false;
+  ov.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="Правила"><div class="mhead"><h2>Биржа 90-х</h2></div><div class="mbody">
+  <div class="intro"><img src="assets/cats/glasses.webp" alt=""><p>Январь 1992 года. У тебя советские сбережения — <b>100 кг колбасы</b>. Рубли в девяностые стремительно дешевели, поэтому капитал считаем в колбасе. Пройди восемь лет реформ и узнай, кем ты выйдешь из девяностых.</p></div>
+  <div class="rules">
+  <div class="ru"><span class="n">1</span><div><h3>Читай новость года</h3><p>Слева — что происходит в экономике: события и термины из скрипта.</p></div></div>
+  <div class="ru"><span class="n">2</span><div><h3>Торгуй</h3><p>Раздели капитал между активами кнопками + и − (шаг 10%). Рубли, доллары, челноки, МММ, ГКО, завод с аукциона — решай, кому верить.</p></div></div>
+  <div class="ru"><span class="n">3</span><div><h3>Лови инсайд</h3><p>После торгов — вопрос по скрипту. Верный ответ даёт +5% к капиталу.</p></div></div>
+  <div class="ru"><span class="n">★</span><div><h3>Судьба</h3><p>Через восемь ходов узнаешь, кто ты: олигарх, новый русский, осторожный инвестор, бюджетник или обманутый вкладчик.</p></div></div>
+  </div><div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${!first&&S.i>0?'<button class="btn b-wh" id="restart">Начать заново</button>':''}<button class="btn b-or" id="ok">${first?'Поехали!':'Продолжить'}</button></div></div></div>`;
+  const c=()=>{ov.hidden=true;ov.innerHTML=''};$('#ok').onclick=c;
+  const rs=$('#restart');if(rs)rs.onclick=()=>{S=fresh();save();c();render()};
+  $('#ok').focus()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden){$('#ov').hidden=true;$('#ov').innerHTML=''}});
+const rb=document.createElement('button');rb.className='btn b-or';rb.textContent='Правила';rb.style.cssText='min-height:42px;font-size:19px;padding:0 18px';rb.onclick=()=>rules(false);$('.topin').insertBefore(rb,$('.meter'));
+render();
+if(S.i===0&&S.ph==='news')rules(true);
+}
+</script>
+</body></html>
