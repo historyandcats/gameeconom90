@@ -35,6 +35,11 @@ h1,h2,h3{margin:0;font-family:var(--hand);font-weight:400;line-height:1.02;text-
 .meter{margin-left:auto;display:flex;align-items:center;gap:14px;background:var(--night2);border:2px solid #2c3d82;border-radius:18px;padding:8px 14px}
 .meter .v{font-family:var(--mono);font-weight:800;font-size:26px;line-height:1}
 .meter small{display:block;font-size:12px;color:#aab6e6;font-weight:700}
+.goal{display:block;margin-top:5px;font-size:12px;color:#ffcf8f;font-weight:800}
+.gbar{display:block;width:100%;min-width:120px;height:6px;border-radius:6px;background:#2c3d82;margin-top:4px;overflow:hidden}.gbar i{display:block;height:100%;background:var(--or);transition:width .4s}
+.target{display:grid;gap:4px;background:#fff;border:3px dashed var(--or);border-radius:18px;padding:12px 16px;margin:14px 0 4px}
+.target b{font-family:var(--hand);font-weight:400;font-size:26px;color:var(--or);line-height:1;white-space:nowrap}
+.target span{font-size:15px}
 .meter svg{display:block}
 .tape{overflow:hidden;border-top:2px solid #2c3d82;background:#0d1636;white-space:nowrap}
 .tape div{display:inline-block;padding:7px 0;font-family:var(--mono);font-size:14px;font-weight:700;animation:tape 60s linear infinite}
@@ -115,6 +120,7 @@ h1,h2,h3{margin:0;font-family:var(--hand);font-weight:400;line-height:1.02;text-
 .fate p{margin:0 0 10px;font-size:17px;color:#dfe5fb}
 .fate .num{font-family:var(--mono);font-weight:800;font-size:30px;color:#fff}
 .fate img{position:absolute;right:-6px;bottom:-10px;width:130px}
+.fate p{max-width:calc(100% - 100px)}
 .hist{display:grid;gap:6px;font-size:14.5px}
 .hist div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;border-bottom:1px dashed var(--line);padding:5px 0}
 .hist span:last-child{font-family:var(--mono);font-weight:800}
@@ -129,7 +135,7 @@ h1,h2,h3{margin:0;font-family:var(--hand);font-weight:400;line-height:1.02;text-
   <div class="topin">
     <img class="lk" src="assets/lockup.png" alt="История и котики">
     <h1>Биржа <span>90-х</span></h1>
-    <div class="meter" aria-live="polite"><div><small>капитал</small><span class="v" id="cap">100</span> <small style="display:inline">кг колбасы</small></div><svg id="spark" width="150" height="40" viewBox="0 0 150 40" aria-hidden="true"></svg></div>
+    <div class="meter" aria-live="polite"><div><small>капитал</small><span class="v" id="cap">100</span> <small style="display:inline">кг колбасы</small><span class="goal" id="goalT"></span><span class="gbar"><i id="goalB"></i></span></div><svg id="spark" width="150" height="40" viewBox="0 0 150 40" aria-hidden="true"></svg></div>
   </div>
   <div class="tape" aria-hidden="true"><div id="tape"></div></div>
 </header>
@@ -155,7 +161,7 @@ const T={
  CHIF:{s:'ЧИФ',n:'Чековый инвестфонд',d:'отдать ваучер и деньги фонду'},
  MMM:{s:'МММ',n:'АО «МММ»',d:'обещают огромный доход'},
  BIZ:{s:'БИЗ',n:'Своё дело',d:'торговля и услуги'},
- PLANT:{s:'ЗАВОД',n:'Завод с аукциона',d:'нужно от 300 кг и связи'},
+ PLANT:{s:'ЗАВОД',n:'Завод с аукциона',d:'нужно от 150 кг и связи'},
  GKO:{s:'ГКО',n:'ГКО',d:'государство обещает 140%'},
  EXP:{s:'ЭКСП',n:'Экспорт сырья',d:'нефть, металл, удобрения'},
  PROD:{s:'ПРОИЗВ',n:'Отечественное производство',d:'выпускать дешёвые товары'}
@@ -183,8 +189,8 @@ const R=[
 {y:'1995',t:'Залоговые аукционы',img:'glasses',
  news:['Государство продаёт предприятия по «символическим» ценам.','2/3 национальных богатств выкупила небольшая группа собственников — олигархи.','Олигархи и финансово-промышленные группировки получили контроль над отраслями экономики и СМИ.'],
  term:['Олигарх','человек без крупного официального поста, но с огромной властью: обычно крупный бизнесмен, влияющий на политику государства.'],
- need:{PLANT:300},
- tk:{RUB:.6,USD:1,BIZ:1.2,PLANT:3.5},
+ need:{PLANT:150},
+ tk:{RUB:.6,USD:1,BIZ:1.2,PLANT:3},
  why:{RUB:'Инфляция всё ещё высокая.',USD:'Доллар снова сохранил капитал.',BIZ:'Бизнес растёт, но крупные куски экономики уходят к олигархам.',PLANT:'Завод за бесценок — так в России оформился «олигархический капитализм».'},
  q:['Какую часть национальных богатств выкупили на залоговых аукционах?',['2/3','1/10','Половину'],0]},
 {y:'1997',t:'Тишина перед бурей',img:'sparkle',
@@ -213,6 +219,7 @@ const R=[
  q:['Кто возглавлял Центробанк, чьи реформы стабилизировали курс?',['В. Геращенко','А. Чубайс','Е. Гайдар'],0]}
 ];
 const TAPE=['ЦЕНЫ ×250','РУБЛЬ 6 → 21','ГКО 140%','ВАУЧЕР 10 000 руб.','ВВП ▼ до 1999','МЯСО ▼ в 2–3 раза','ЕС ✓ Польша 2004','ДОВЕРИЕ К ВЛАСТИ 4% (1996)','МММ ✕ 1994','ДЕФОЛТ 17.08.1998'];
+const GOAL=1000;
 const START=100,BONUS=.05,KEY='birzha90';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -226,7 +233,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 $('#tape').innerHTML=[...TAPE,...TAPE].map(t=>{const[a,...b]=t.split(' ');const v=b.join(' ');return`<b>${esc(a)}</b>${/▼|✕|→ 21|×250/.test(v)?`<em>${esc(v)}</em>`:`<i>${esc(v)}</i>`}`}).join('');
 
-function meter(){$('#cap').textContent=kg(S.cap);
+const IDEAL=(()=>{let c=START;R.forEach(r=>{c+=r.bonus||0;c*=Math.max(...Object.values(r.tk))*(1+BONUS)});return c})();
+function meter(){$('#cap').textContent=kg(S.cap);$('#goalT').textContent=S.cap>=GOAL?'цель '+kg(GOAL)+' кг достигнута ✓':'цель: '+kg(GOAL)+' кг · ещё '+kg(GOAL-S.cap);$('#goalB').style.width=Math.min(100,S.cap/GOAL*100)+'%';
   const h=S.hist,mx=Math.max(...h,START*1.2),w=150,ht=40,n=Math.max(h.length-1,1);
   const pts=h.map((v,i)=>[i/(R.length)*w+2,ht-4-(v/mx)*(ht-8)]);
   $('#spark').innerHTML=`<line x1="0" x2="${w}" y1="${ht-4-(START/mx)*(ht-8)}" y2="${ht-4-(START/mx)*(ht-8)}" stroke="#2c3d82" stroke-dasharray="3 3"/><polyline fill="none" stroke="#f0861f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.length?`<circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="4" fill="#fff"/>`:''}`}
@@ -283,7 +291,7 @@ function next(){const r=R[S.i];const fc=finalCap();
   render();window.scrollTo({top:0,behavior:'smooth'})}
 
 const FATES=[
- [600,'Олигарх','Ты купил завод на залоговом аукционе, пережил дефолт и вышел из девяностых владельцем заводов, газет и пароходов. Осталось решить, что делать с такой властью — но это уже тема следующей лекции.','sparkle'],
+ [GOAL,'Олигарх','Ты купил завод на залоговом аукционе, пережил дефолт и вышел из девяностых владельцем заводов, газет и пароходов. Осталось решить, что делать с такой властью — но это уже тема следующей лекции.','sparkle'],
  [250,'Новый русский предприниматель','Начинал с клетчатых сумок челнока, а закончил сетью магазинов. Ты поймал рынок за хвост — и не отдал его ни пирамидам, ни дефолту.','glasses'],
  [110,'Осторожный инвестор','Доллары под матрасом и холодная голова: ты не разбогател на всём сразу, но и не потерял. В девяностые это уже было почти чудом.','books'],
  [50,'Бюджетник на грани','Зарплату выдавали товаром, вклады обесценились дважды. Ты выжил — и запомнил, почему доверие к банкам и государству пришлось потом долго возвращать.','clock'],
@@ -291,7 +299,7 @@ const FATES=[
 
 function end(){meter();$('#game').hidden=true;const e=$('#end');e.hidden=false;
   const f=FATES.find(x=>S.cap>=x[0]),ok=S.log.filter(x=>x.ok).length;
-  e.innerHTML=`<div class="final"><div class="fate"><div class="k">Твоя судьба в девяностых</div><h2>${esc(f[1])}</h2><p>${esc(f[2])}</p><div class="num">${kg(S.cap)} кг колбасы</div><p style="margin-top:6px;font-size:14px;color:#aab6e6">Начинал со 100 кг · инсайдов угадано: ${ok} из ${R.length}</p><img src="assets/cats/${f[3]}.webp" alt=""></div>
+  e.innerHTML=`<div class="final"><div class="fate"><div class="k">Твоя судьба в девяностых</div><h2>${esc(f[1])}</h2><p>${esc(f[2])}</p><div class="num">${kg(S.cap)} кг колбасы</div><p style="margin-top:6px;font-size:14px;color:#aab6e6">Начинал со 100 кг · инсайдов угадано: ${ok} из ${R.length}</p><p style="font-size:15px;color:#ffcf8f;margin:4px 0 0">${S.cap>=GOAL?'Цель 1 000 кг взята!':'До цели в 1 000 кг не хватило '+kg(GOAL-S.cap)+' кг.'} Идеальная партия — ${kg(IDEAL)} кг.</p><img src="assets/cats/${f[3]}.webp" alt=""></div>
   <div class="card"><h3 style="font-size:28px;color:var(--navy);margin-bottom:10px">Как менялся капитал</h3><svg viewBox="0 0 400 140" style="width:100%;height:auto;display:block;margin-bottom:10px" aria-hidden="true">${bigChart()}</svg>
   <div class="hist">${S.log.map(x=>`<div><span>${esc(x.y)} — ${esc(x.t)}${x.ok?' ★':''}</span><span style="color:${x.to>=x.from?'var(--up)':'var(--or)'}">${kg(x.from)} → ${kg(x.to)}</span></div>`).join('')}</div>
   <div class="row"><button class="btn b-or" id="again">Сыграть ещё раз</button></div>
@@ -309,6 +317,7 @@ function render(){meter();if(S.i>=R.length)return end();$('#game').hidden=false;
 function rules(first){const ov=$('#ov');ov.hidden=false;
   ov.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="Правила"><div class="mhead"><h2>Биржа 90-х</h2></div><div class="mbody">
   <div class="intro"><img src="assets/cats/glasses.webp" alt=""><p>Январь 1992 года. У тебя советские сбережения — <b>100 кг колбасы</b>. Рубли в девяностые стремительно дешевели, поэтому капитал считаем в колбасе. Пройди восемь лет реформ и узнай, кем ты выйдешь из девяностых.</p></div>
+  <div class="target"><b>Цель: ${kg(GOAL)} кг</b><span>Столько нужно, чтобы выйти из девяностых олигархом. А идеальная партия — без единой ошибки в торгах и инсайдах — даёт <b style="font-family:inherit;font-size:inherit;color:var(--navy)">${kg(IDEAL)} кг</b>. Сможешь подобраться к рекорду?</span></div>
   <div class="rules">
   <div class="ru"><span class="n">1</span><div><h3>Читай новость года</h3><p>Слева — что происходит в экономике: события и термины из скрипта.</p></div></div>
   <div class="ru"><span class="n">2</span><div><h3>Торгуй</h3><p>Раздели капитал между активами кнопками + и − (шаг 10%). Рубли, доллары, челноки, МММ, ГКО, завод с аукциона — решай, кому верить.</p></div></div>
